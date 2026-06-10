@@ -1,0 +1,6 @@
+{
+  "name": "B2B AI-Integrator Roadmap",
+  "description": "Interactive product roadmap for the AI.RU B2B Integrator project.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
