@@ -1,5 +1,25 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence, MotionConfig, type Variants } from 'motion/react';
 import { Target, Server, ChevronRight, ShieldAlert, Cpu, Briefcase, ShieldCheck } from 'lucide-react';
+
+// Shared motion variants. Entering uses ease-out, exiting ease-in (150-300ms range).
+const easeOut = [0.2, 1, 0.3, 1] as const;
+
+const sectionVariants: Variants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { duration: 0.25, ease: 'easeOut', staggerChildren: 0.07, delayChildren: 0.05 },
+  },
+  exit: { opacity: 0, transition: { duration: 0.15, ease: 'easeIn' } },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: easeOut } },
+};
+
+const hoverLift = { y: -4, transition: { duration: 0.2, ease: 'easeOut' } } as const;
 
 const NODES = [
   { id: 0, label: "О КОМПАНИИ", date: "Продукты и услуги" },
@@ -15,10 +35,15 @@ export default function App() {
   const [activeNode, setActiveNode] = useState(0);
 
   return (
+   <MotionConfig reducedMotion="user">
     <div className="h-screen w-full bg-[#050505] text-zinc-300 flex flex-col font-sans select-none overflow-hidden">
       
       {/* HEADER - Slim & Professional */}
-      <header className="flex-none h-[10vh] min-h-[70px] border-b border-zinc-900 bg-[#0a0a0a] flex items-center justify-between px-8 z-20">
+      <motion.header
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: easeOut }}
+        className="flex-none h-[10vh] min-h-[70px] border-b border-zinc-900 bg-[#0a0a0a] flex items-center justify-between px-8 z-20">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-3">
             <span className="text-blue-500">AI.RU</span> // КОРПОРАТИВНЫЙ ИНТЕГРАТОР
@@ -32,7 +57,7 @@ export default function App() {
             СТАТУС: ACTIVE | СЕГМЕНТ: ENTERPRISE B2B
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* TIMELINE SVG CONTAINER - Sharp Tech Variant */}
       <div className="flex-none h-[18vh] min-h-[160px] w-full relative z-10 border-b border-zinc-900 bg-[#080808] flex items-center justify-center pt-2 overflow-x-auto tech-scrollbar">
@@ -135,12 +160,22 @@ export default function App() {
 
       {/* DASHBOARD CONTENT AREA - 74% height */}
       <div className="flex-1 w-full bg-[#050505] p-6 lg:p-8 overflow-y-auto tech-scrollbar relative">
-        <div className="max-w-[1400px] mx-auto h-full">
-           <ContentRenderer activeNode={activeNode} />
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeNode}
+            variants={sectionVariants}
+            initial="hidden"
+            animate="show"
+            exit="exit"
+            className="max-w-[1400px] mx-auto h-full"
+          >
+            <ContentRenderer activeNode={activeNode} />
+          </motion.div>
+        </AnimatePresence>
       </div>
 
     </div>
+   </MotionConfig>
   );
 }
 
@@ -165,7 +200,7 @@ function ContentRenderer({ activeNode }: { activeNode: number }) {
 // NODE 0: ABOUT COMPANY
 // --------------------------------------------
 const Node0_About = () => (
-  <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 h-full animate-fade-in text-sm">
+  <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 h-full text-sm">
     <div className="xl:col-span-4 flex flex-col gap-6">
       <SectionTitle icon={<Briefcase className="w-5 h-5 text-blue-500" />}>О компании AI.RU</SectionTitle>
       <div className="bg-[#0a0a0a] border border-zinc-800 p-5 leading-relaxed text-zinc-400">
@@ -229,7 +264,7 @@ const Node0_About = () => (
 // NODE 1: PROBLEM & MARKET
 // --------------------------------------------
 const Node1_Problem = () => (
-  <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 h-full animate-fade-in text-sm">
+  <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 h-full text-sm">
     <div className="xl:col-span-5 flex flex-col gap-6">
       <SectionTitle icon={<Target className="w-5 h-5 text-blue-500" />}>Проблематика рынка: «Налог на санкции»</SectionTitle>
       <div className="bg-[#0a0a0a] border border-zinc-800 p-5 leading-relaxed text-zinc-400">
@@ -291,7 +326,7 @@ const Node1_Problem = () => (
 // NODE 2: BUSINESS MODEL & PRODUCTS
 // --------------------------------------------
 const Node2_Model = () => (
-  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full animate-fade-in text-sm">
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full text-sm">
     <div className="flex flex-col gap-6">
       <SectionTitle icon={<Server className="w-5 h-5 text-emerald-500" />}>Бизнес-модель: Разрушение рынка прокси</SectionTitle>
       <div className="bg-[#0a0a0a] border border-zinc-800 p-6 leading-relaxed flex flex-col gap-4">
@@ -331,7 +366,7 @@ const Node2_Model = () => (
 // NODE 3: PHASE 1
 // --------------------------------------------
 const Node3_Phase1 = () => (
-  <div className="flex flex-col h-full animate-fade-in text-sm">
+  <div className="flex flex-col h-full text-sm">
     <SectionTitle icon={<Cpu className="w-5 h-5 text-orange-500" />}>Этап 1: Инфраструктура и Юридический контур (Недели 1–4)</SectionTitle>
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
       <PhaseCard 
@@ -360,7 +395,7 @@ const Node3_Phase1 = () => (
 // NODE 4: PHASE 2-3
 // --------------------------------------------
 const Node4_Phase2_3 = () => (
-  <div className="flex flex-col h-full animate-fade-in text-sm gap-8">
+  <div className="flex flex-col h-full text-sm gap-8">
     <div>
       <SectionTitle icon={<Target className="w-5 h-5 text-pink-500" />}>Этап 2: «Анти-Прокси» Маркетинг (Недели 5–8)</SectionTitle>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
@@ -409,7 +444,7 @@ const Node4_Phase2_3 = () => (
 // NODE 5: RISKS
 // --------------------------------------------
 const Node5_Risks = () => (
-  <div className="flex flex-col h-full animate-fade-in text-sm">
+  <div className="flex flex-col h-full text-sm">
     <SectionTitle icon={<ShieldAlert className="w-5 h-5 text-yellow-500" />}>Анализ Рисков и Стратегии Купирования</SectionTitle>
     <div className="overflow-x-auto border border-zinc-800 bg-[#0a0a0a] mt-4">
       <table className="w-full text-left text-sm">
@@ -451,7 +486,7 @@ const Node5_Risks = () => (
 // NODE 6: BUDGET
 // --------------------------------------------
 const Node6_Budget = () => (
-  <div className="flex flex-col h-full animate-fade-in text-sm">
+  <div className="flex flex-col h-full text-sm">
     <SectionTitle icon={<Briefcase className="w-5 h-5 text-blue-500" />}>Финансовый Бюджет Запуска (на первые 6 месяцев)</SectionTitle>
     <p className="text-zinc-500 mb-4 max-w-4xl">Качественный Enterprise B2B консалтинг требует серьезных инвестиций. Экономия на ML-инженерах приведет к неработоспособным продуктам. Бюджет рассчитан с запасом прочности до выхода на самоокупаемость.</p>
     
@@ -505,22 +540,28 @@ const Node6_Budget = () => (
 // ============================================
 
 const SectionTitle = ({ children, icon }: { children: React.ReactNode, icon?: React.ReactNode }) => (
-  <h2 className="text-xl font-bold tracking-tight text-white mb-2 flex items-center gap-3 border-b border-zinc-800 pb-3">
+  <motion.h2 variants={itemVariants} className="text-xl font-bold tracking-tight text-white mb-2 flex items-center gap-3 border-b border-zinc-800 pb-3">
     {icon}
     {children}
-  </h2>
+  </motion.h2>
 );
 
 const ProductCard = ({ title, desc, children, highlight = false }: { title: string, desc?: string, children?: React.ReactNode, highlight?: boolean }) => (
-  <div className={`p-4 border flex flex-col h-full ${highlight ? 'bg-blue-900/10 border-blue-900/50' : 'bg-[#0a0a0a] border-zinc-800'}`}>
+  <motion.div
+    variants={itemVariants}
+    whileHover={hoverLift}
+    className={`p-4 border flex flex-col h-full transition-colors duration-200 ${highlight ? 'bg-blue-900/10 border-blue-900/50 hover:border-blue-700/70' : 'bg-[#0a0a0a] border-zinc-800 hover:border-zinc-700'}`}>
     <h3 className={`text-base font-semibold mb-2 ${highlight ? 'text-blue-300' : 'text-zinc-200'}`}>{title}</h3>
     {desc && <p className="text-zinc-400 leading-relaxed mb-3">{desc}</p>}
     {children && <div className="text-zinc-400 leading-relaxed text-sm flex-1">{children}</div>}
-  </div>
+  </motion.div>
 );
 
 const PhaseCard = ({ step, title, content, responsible }: { step: string, title: string, content: string, responsible: string }) => (
-  <div className="bg-[#0a0a0a] border border-zinc-800 p-5 flex flex-col">
+  <motion.div
+    variants={itemVariants}
+    whileHover={hoverLift}
+    className="bg-[#0a0a0a] border border-zinc-800 p-5 flex flex-col transition-colors duration-200 hover:border-zinc-700">
     <div className="text-xs font-mono text-zinc-500 mb-2 border-b border-zinc-800 pb-2">STEP {step}</div>
     <h3 className="text-zinc-100 font-bold mb-3">{title}</h3>
     <p className="text-zinc-400 mb-6 flex-1 leading-relaxed">{content}</p>
@@ -528,5 +569,5 @@ const PhaseCard = ({ step, title, content, responsible }: { step: string, title:
       <span className="text-[10px] uppercase tracking-wider text-zinc-600 block mb-1">Ответственные:</span>
       <span className="text-xs text-zinc-400 font-medium">{responsible}</span>
     </div>
-  </div>
+  </motion.div>
 );
